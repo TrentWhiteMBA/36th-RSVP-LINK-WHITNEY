@@ -54,7 +54,7 @@
           "type": "string",
           "minLength": 10,
           "maxLength": 300,
-          "pattern": "^https://ai\\.studio/apps/[a-zA-Z0-9_\\-?=&]+$"
+          "pattern": "^https://[a-zA-Z0-9.\\-/?=&_]+$"
         },
         "soundtrackVideoId": {
           "type": "string",

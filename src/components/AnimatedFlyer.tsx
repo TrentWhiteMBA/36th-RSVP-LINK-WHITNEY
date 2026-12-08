@@ -5,8 +5,10 @@ import { GoldenSmokeOverlay } from './GoldenSmokeOverlay';
 
 interface AnimatedFlyerProps {
   isLive: boolean;
+  variant: 'guest' | 'vip';
   onActivateLive: () => void;
   onResetStatic: () => void;
+  onOpenRsvp: (url: string) => void;
   clueLensActive: boolean;
   onToggleClueLens: () => void;
   showOriginal: boolean;
@@ -39,13 +41,16 @@ const CLUE_HOTSPOTS = [
 
 export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
   isLive,
+  variant,
   onActivateLive,
   onResetStatic,
+  onOpenRsvp,
   clueLensActive,
   onToggleClueLens,
   showOriginal,
   onToggleOriginal,
 }) => {
+  const isVip = variant === 'vip';
   const cardRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
@@ -79,7 +84,7 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
   };
 
   const nearestClue =
-    isLive && clueLensActive && pointer.active
+    !isVip && isLive && clueLensActive && pointer.active
       ? CLUE_HOTSPOTS.find(
           (c) => Math.hypot(c.x - pointer.x, c.y - pointer.y) < 22
         )
@@ -127,8 +132,8 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
             !isLive ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800]' : ''
           }`}
         >
-          {/* Original Static Flyer Comparison Layer */}
-          {showOriginal ? (
+          {/* Original Static Flyer Comparison Layer (Guest Mystery version only) */}
+          {!isVip && showOriginal ? (
             <div className="relative w-full h-full bg-[#060908]">
               {!imgFailed ? (
                 <img
@@ -387,15 +392,15 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                 </div>
 
                 <div className="relative -mt-1">
-                  <span className="font-display font-extrabold text-[1.88rem] sm:text-[2.28rem] tracking-[0.04em] gold-foil-text block leading-[1.1] px-1">
-                    &amp; A COLD CASE
+                  <span className="font-display font-extrabold text-[1.78rem] sm:text-[2.18rem] tracking-[0.04em] gold-foil-text block leading-[1.1] px-1">
+                    {isVip ? 'GOLDEN APPLE DINNER' : '& A COLD CASE'}
                   </span>
                   {isLive && (
                     <span
                       aria-hidden="true"
-                      className="font-display font-extrabold text-[1.88rem] sm:text-[2.28rem] tracking-[0.04em] gold-shimmer-overlay absolute inset-0 pointer-events-none leading-[1.1] px-1"
+                      className="font-display font-extrabold text-[1.78rem] sm:text-[2.18rem] tracking-[0.04em] gold-shimmer-overlay absolute inset-0 pointer-events-none leading-[1.1] px-1"
                     >
-                      &amp; A COLD CASE
+                      {isVip ? 'GOLDEN APPLE DINNER' : '& A COLD CASE'}
                     </span>
                   )}
                 </div>
@@ -551,7 +556,7 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                     <h2 className="font-display italic font-extrabold text-[1.22rem] sm:text-[1.48rem] leading-[1.12] text-[#0D0F0D] tracking-tight drop-shadow-[0_1px_0_rgba(212,175,55,0.55)]">
                       Whitney’s Golden Apple
                       <br />
-                      Birthday Mystery
+                      {isVip ? 'Birthday Dinner' : 'Birthday Mystery'}
                     </h2>
 
                     <div className="my-1.5 flex items-center justify-center gap-1.5 text-[#C49635]">
@@ -569,17 +574,18 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                     </p>
                   </div>
 
-                  {/* Golden Magnifying Glass Crest overlapping lower-right corner like static flyer */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={
-                      isLive && clueLensActive && pointer.active
-                        ? {
-                            x: (pointer.x - 84) * 2.5,
-                            y: (pointer.y - 52) * 3.8,
-                            rotate: -10,
-                            scale: 1.15,
-                          }
+                  {/* Golden Magnifying Glass Crest overlapping lower-right corner (Guest Mystery flyer only) */}
+                  {!isVip && (
+                    <motion.div
+                      aria-hidden="true"
+                      animate={
+                        isLive && clueLensActive && pointer.active
+                          ? {
+                              x: (pointer.x - 84) * 2.5,
+                              y: (pointer.y - 52) * 3.8,
+                              rotate: -10,
+                              scale: 1.15,
+                            }
                         : isLive && !prefersReducedMotion
                         ? {
                             x: 0,
@@ -630,15 +636,20 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                       <rect x="27" y="60" width="10" height="42" rx="5" fill="url(#glassRim)" />
                       <line x1="30" y1="64" x2="30" y2="98" stroke="#FFF8C4" strokeWidth="1.2" strokeOpacity="0.55" />
                     </svg>
-                  </motion.div>
+                    </motion.div>
+                  )}
                 </div>
               </div>
 
               {/* LOWER SECTION: EVENT DETAILS, DUAL TRIPLE-DIAMOND GOLD DIVIDERS, DRESS CODE, RSVP, TAGLINE */}
-              <div className="relative z-[28] px-6 sm:px-8 pb-8 sm:pb-10 pt-1 text-center flex flex-col items-center justify-between flex-1">
+              <div
+                className={`relative z-[28] px-6 sm:px-8 pt-1 text-center flex flex-col items-center justify-between flex-1 ${
+                  isLive ? 'pb-16 sm:pb-[72px]' : 'pb-8 sm:pb-10'
+                }`}
+              >
                 <div>
                   <p className="font-sans-ui font-semibold text-[0.68rem] sm:text-[0.74rem] tracking-[0.14em] uppercase text-[#E6CE88]">
-                    A Murder Mystery Dinner
+                    {isVip ? 'A Birthday Dinner Celebration' : 'A Murder Mystery Dinner'}
                   </p>
                   <p className="font-display font-bold text-[1.08rem] sm:text-[1.22rem] tracking-[0.02em] text-[#FBF6E6] leading-tight mt-0.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
                     SATURDAY, FEBRUARY 6, 2027
@@ -690,21 +701,24 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                     <span className="font-semibold text-[#FFF8C4]">(ACCENTED IN YELLOW!)</span>
                   </p>
 
-                  {isLive ? (
-                    <a
-                      href="https://ai.studio/apps/df1a1238-d651-404e-9e9a-3877e79c6ba3?fullscreenApplet=true"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="relative z-40 inline-block font-sans-ui font-bold text-[0.73rem] sm:text-[0.82rem] tracking-[0.05em] text-[#F5D67B] underline decoration-[#F5B800]/75 underline-offset-4 hover:text-[#FFF8C4] hover:decoration-[#FFF8C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFF8C4] rounded-sm"
-                    >
-                      RSVP TO TRENT BY JANUARY 20TH
-                    </a>
-                  ) : (
-                    <p className="pointer-events-none font-sans-ui font-bold text-[0.73rem] sm:text-[0.82rem] tracking-[0.05em] text-[#F5D67B]">
-                      RSVP TO TRENT BY JANUARY 20TH
-                    </p>
-                  )}
+                  {!isVip &&
+                    (isLive ? (
+                      <a
+                        href="https://36candles.netlify.app/"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenRsvp('https://36candles.netlify.app/');
+                        }}
+                        className="relative z-40 inline-block font-sans-ui font-bold text-[0.73rem] sm:text-[0.82rem] tracking-[0.05em] text-[#F5D67B] underline decoration-[#F5B800]/75 underline-offset-4 hover:text-[#FFF8C4] hover:decoration-[#FFF8C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFF8C4] rounded-sm"
+                      >
+                        RSVP TO TRENT BY JANUARY 20TH
+                      </a>
+                    ) : (
+                      <p className="pointer-events-none font-sans-ui font-bold text-[0.73rem] sm:text-[0.82rem] tracking-[0.05em] text-[#F5D67B]">
+                        RSVP TO TRENT BY JANUARY 20TH
+                      </p>
+                    ))}
                 </div>
 
                 {/* Bottom Art-Deco Triple-Diamond Gold Divider (mirrors static flyer) */}
@@ -723,9 +737,19 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
 
                 {/* Bottom Tagline */}
                 <p className="font-sans-ui font-medium text-[0.62rem] sm:text-[0.68rem] leading-[1.45] tracking-[0.04em] text-[#F4ECDA] uppercase max-w-[330px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-                  A botched sabotage, a missing grant, and
-                  <br />
-                  35 suspects... who is trying to ruin Whitney’s big night?
+                  {isVip ? (
+                    <>
+                      Celebrating 36 radiant years and
+                      <br />
+                      12 extraordinary years of teaching excellence.
+                    </>
+                  ) : (
+                    <>
+                      A botched sabotage, a missing grant, and
+                      <br />
+                      35 suspects... who is trying to ruin Whitney’s big night?
+                    </>
+                  )}
                 </p>
 
                 {/* INITIAL STATE PILL AT BOTTOM OF FLYER */}
@@ -750,8 +774,8 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
                 )}
               </div>
 
-              {/* Interactive Clue Lens Reveal Overlay (Live State only) */}
-              {isLive && clueLensActive && (
+              {/* Interactive Clue Lens Reveal Overlay (Live Guest Mystery State only) */}
+              {!isVip && isLive && clueLensActive && (
                 <div className="pointer-events-none absolute inset-0 z-30">
                   {CLUE_HOTSPOTS.map((spot) => {
                     const isNear =
@@ -802,34 +826,38 @@ export const AnimatedFlyer: React.FC<AnimatedFlyerProps> = ({
       {/* Live Stage Controls (shown cleanly after going live) */}
       {isLive && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleClueLens}
-            disabled={showOriginal}
-            aria-pressed={clueLensActive}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] disabled:opacity-40 disabled:cursor-not-allowed ${
-              clueLensActive && !showOriginal
-                ? 'border-[#FFF8C4] bg-[#F5B800]/20 text-[#FFF8C4]'
-                : 'border-[#D4AF37]/35 bg-[#0D2B22]/90 text-[#F5EFE0] hover:border-[#F5B800]/65'
-            }`}
-          >
-            <Search className="w-3.5 h-3.5 text-[#F5B800]" />
-            <span>{clueLensActive ? 'Clue Lens On' : 'Inspect Clues'}</span>
-          </button>
+          {!isVip && (
+            <>
+              <button
+                type="button"
+                onClick={onToggleClueLens}
+                disabled={showOriginal}
+                aria-pressed={clueLensActive}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] disabled:opacity-40 disabled:cursor-not-allowed ${
+                  clueLensActive && !showOriginal
+                    ? 'border-[#FFF8C4] bg-[#F5B800]/20 text-[#FFF8C4]'
+                    : 'border-[#D4AF37]/35 bg-[#0D2B22]/90 text-[#F5EFE0] hover:border-[#F5B800]/65'
+                }`}
+              >
+                <Search className="w-3.5 h-3.5 text-[#F5B800]" />
+                <span>{clueLensActive ? 'Clue Lens On' : 'Inspect Clues'}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={onToggleOriginal}
-            aria-pressed={showOriginal}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] ${
-              showOriginal
-                ? 'border-[#FFF8C4] bg-[#F5B800]/20 text-[#FFF8C4]'
-                : 'border-[#D4AF37]/35 bg-[#0D2B22]/90 text-[#F5EFE0] hover:border-[#F5B800]/65'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5 text-[#F5B800]" />
-            <span>{showOriginal ? 'Show Live Animation' : 'Compare Original'}</span>
-          </button>
+              <button
+                type="button"
+                onClick={onToggleOriginal}
+                aria-pressed={showOriginal}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] ${
+                  showOriginal
+                    ? 'border-[#FFF8C4] bg-[#F5B800]/20 text-[#FFF8C4]'
+                    : 'border-[#D4AF37]/35 bg-[#0D2B22]/90 text-[#F5EFE0] hover:border-[#F5B800]/65'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5 text-[#F5B800]" />
+                <span>{showOriginal ? 'Show Live Animation' : 'Compare Original'}</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"

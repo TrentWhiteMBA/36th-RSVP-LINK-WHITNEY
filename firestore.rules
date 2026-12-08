@@ -78,7 +78,7 @@ service cloud.firestore {
         && data.dressCode is string && data.dressCode.size() >= 1 && data.dressCode.size() <= 160
         && data.rsvpDeadlineLabel is string && data.rsvpDeadlineLabel.size() >= 1 && data.rsvpDeadlineLabel.size() <= 100
         && data.rsvpAppUrl is string && data.rsvpAppUrl.size() >= 10 && data.rsvpAppUrl.size() <= 300
-        && data.rsvpAppUrl.matches('^https://ai\\.studio/apps/[a-zA-Z0-9_\\-?=&]+$')
+        && data.rsvpAppUrl.matches('^https://[a-zA-Z0-9.\\-/?=&_]+$')
         && data.soundtrackVideoId is string && data.soundtrackVideoId.size() >= 6 && data.soundtrackVideoId.size() <= 32
         && data.soundtrackVideoId.matches('^[a-zA-Z0-9_\\-]+$')
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
